@@ -25,6 +25,8 @@ win:
 # 사용자 단위 설치 (%LOCALAPPDATA%), 관리자 권한 불필요
 nsis:
   oneClick: true
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
   perMachine: false
   artifactName: ${name}-${version}-setup.${ext}
   shortcutName: 메일 QA 관리

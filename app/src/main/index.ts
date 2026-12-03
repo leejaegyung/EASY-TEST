@@ -1,5 +1,6 @@
 import { app, shell, BrowserWindow, dialog, ipcMain, safeStorage } from 'electron'
 import { join } from 'path'
+import icon from '../../resources/icon.png?asset'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { IpcChannel, type AppInfo } from '../shared/ipc'
 import { SettingsStore } from './settings/settingsStore'
@@ -36,6 +37,7 @@ function createWindow(): void {
     show: false,
     autoHideMenuBar: true,
     title: '메일 QA 관리',
+    icon, // 창 제목줄·작업표시줄 (개발 실행에서도 앱 아이콘이 보이도록)
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
