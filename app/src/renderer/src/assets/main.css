@@ -1,0 +1,90 @@
+:root {
+  --bg: #f7f7f8;
+  --fg: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --sidebar-bg: #1f2937;
+  --sidebar-fg: #e5e7eb;
+  --accent: #2563eb;
+  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+
+:root {
+  --danger: #dc2626;
+  --ok: #15803d;
+}
+
+button {
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button.ghost {
+  background: transparent;
+  color: var(--fg);
+  border-color: var(--border);
+}
+button.ghost.danger {
+  color: var(--danger);
+}
+
+fieldset {
+  margin: 0 0 20px;
+  padding: 12px 20px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+.desc {
+  margin: 0 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  vertical-align: middle;
+}
+.badge.ok {
+  background: #dcfce7;
+  color: var(--ok);
+}
+.badge.off {
+  background: #f3f4f6;
+  color: var(--muted);
+}

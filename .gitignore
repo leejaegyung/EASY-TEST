@@ -1,0 +1,8 @@
+# Excel 임시 잠금 파일
+~$*
+# Python
+__pycache__/
+*.pyc
+# OS
+Thumbs.db
+desktop.ini
