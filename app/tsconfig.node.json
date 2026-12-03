@@ -7,7 +7,7 @@
     "src/shared/**/*",
     "vitest.config.*",
     "e2e/**/*",
-    "playwright.config.*"
+    "playwright*.config.*"
   ],
   "compilerOptions": {
     "composite": true,

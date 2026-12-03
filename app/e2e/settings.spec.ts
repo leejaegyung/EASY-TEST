@@ -1,13 +1,13 @@
-import { test, expect, _electron as electron, type ElectronApplication } from '@playwright/test'
-import { mkdtempSync, readFileSync, rmSync } from 'fs'
+import { test, expect, type ElectronApplication } from '@playwright/test'
+import { launchApp } from './launch'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 
 const SHEET_ID = '1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-xyz'
 
 let userData: string
-const launch = (): Promise<ElectronApplication> =>
-  electron.launch({ args: ['.'], env: { ...process.env, MAILQA_USER_DATA: userData } })
+const launch = (): Promise<ElectronApplication> => launchApp({ MAILQA_USER_DATA: userData })
 
 test.beforeEach(() => {
   userData = mkdtempSync(join(tmpdir(), 'mailqa-e2e-'))
@@ -57,6 +57,9 @@ test('Git·Drive 연결 정보를 저장하고 재실행 후에도 유지된다'
   expect(secretsRaw).not.toContain('glpat-very-secret')
   expect(secretsRaw).not.toContain('GOCSPX-secret')
 
+  // 앱 시작 시 로컬 DB 생성
+  expect(existsSync(join(userData, 'mailqa.db'))).toBe(true)
+
   // 재실행 후 유지
   app = await launch()
   page = await app.firstWindow()
@@ -64,6 +67,7 @@ test('Git·Drive 연결 정보를 저장하고 재실행 후에도 유지된다'
   await expect(page.locator('#user-name')).toHaveValue('팀원1')
   await expect(page.locator('#git-provider')).toHaveValue('gitea')
   await expect(page.getByTestId('git.accessToken-saved')).toBeVisible()
+  await expect(page.locator('.info')).toContainText('mailqa.db (스키마 v1)')
 
   // 비밀 값 삭제
   await page

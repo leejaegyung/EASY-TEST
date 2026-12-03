@@ -5,13 +5,15 @@ import SecretField from './SecretField.vue'
 
 const model = defineModel<DriveSettings>({ required: true })
 defineProps<{ errors: SettingsErrors; ready: boolean }>()
+const emit = defineEmits<{ guide: [] }>()
 </script>
 
 <template>
   <fieldset>
     <legend>
       Google Drive
-      <span class="badge" :class="ready ? 'ok' : 'off'">{{ ready ? '입력 완료' : '미입력' }}</span>
+      <span class="badge" :class="ready ? 'ok' : 'off'">{{ ready ? '입력 완료' : '입력 전' }}</span>
+      <button type="button" class="link guide-btn" @click="emit('guide')">설정 방법</button>
     </legend>
     <p class="desc">
       데이터 원본(구글 시트)과 첨부 파일 폴더. 동기화는 3단계에서 연결되며, 지금은 정보만
@@ -44,7 +46,7 @@ defineProps<{ errors: SettingsErrors; ready: boolean }>()
     <FormField
       label="OAuth 클라이언트 ID"
       for-id="drive-client-id"
-      hint="Google Cloud Console → 사용자 인증 정보 → OAuth 클라이언트 (데스크톱 앱)"
+      hint="Google Cloud 콘솔에서 만든 데스크톱 앱 클라이언트 ID. 만드는 법은 '설정 방법'"
       :error="errors['drive.oauthClientId']"
     >
       <input

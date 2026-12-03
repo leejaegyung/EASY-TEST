@@ -1,15 +1,55 @@
+/*
+ * 메일 QA 디자인 기준
+ * - 바탕·글자·선은 회색 한 계열(graphite). 오래 보는 업무 화면이라 색은 내용이 갖는다
+ * - 강조색은 소인(우체국 도장) 잉크 같은 남청색 하나: 주요 버튼, 선택, 빌드 소인
+ * - 색이 있는 것은 테스트 결과(Pass·Fail·Blocked)뿐
+ * - 간격은 4px 격자, 컨트롤 높이 32, 둥글기: 작은 것 6 / 컨트롤 8 / 카드 12
+ */
 :root {
-  --bg: #f7f7f8;
-  --fg: #1f2937;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --sidebar-bg: #1f2937;
-  --sidebar-fg: #e5e7eb;
-  --accent: #2563eb;
-  font-family: 'Malgun Gothic', 'Segoe UI', sans-serif;
+  /* 회색 계열 */
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --raised: #f4f4f5;
+  --sidebar-bg: #f4f4f5;
+  --fg: #171717;
+  --fg-2: #525252;
+  --muted: #737373;
+  --line: rgba(23, 23, 23, 0.08);
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+
+  /* 강조: 소인 잉크 */
+  --accent: #2d4fb3;
+  --accent-hover: #243f91;
+  --accent-soft: rgba(45, 79, 179, 0.1);
+
+  /* 결과 (의미가 있을 때만) */
+  --pass: #15803d;
+  --pass-dot: #16a34a;
+  --pass-soft: #ecfdf3;
+  --fail: #dc2626;
+  --fail-soft: #fef2f2;
+  --blocked: #b45309;
+  --blocked-dot: #d97706;
+  --blocked-soft: #fffbeb;
+  --danger: var(--fail);
+  --ok: var(--pass);
+
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --control-h: 32px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font: 'Pretendard Variable', Pretendard, 'Malgun Gothic', 'Segoe UI', sans-serif;
+  --mono: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+
+  font-family: var(--font);
   font-size: 14px;
+  line-height: 20px;
   color: var(--fg);
   background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
 
 *,
@@ -20,50 +60,162 @@
 
 body {
   margin: 0;
+  /* 한국어는 단어 중간에서 줄을 바꾸지 않는다 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 h1 {
-  font-size: 20px;
   margin: 0 0 16px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
+}
+h2 {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
 }
 
-:root {
-  --danger: #dc2626;
-  --ok: #15803d;
+a {
+  color: var(--accent);
 }
 
+code {
+  font-family: var(--mono);
+}
+
+/* ── 입력 ─────────────────────────────────────────── */
+input:not([type='checkbox']):not([type='radio']):not([type='file']),
+select,
+textarea {
+  height: var(--control-h);
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+textarea {
+  height: auto;
+  padding: 8px 12px;
+  line-height: 20px;
+  resize: vertical;
+}
+select {
+  padding-right: 8px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+}
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+
+/* ── 버튼 ─────────────────────────────────────────── */
 button {
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--control-h);
+  padding: 0 12px;
   border: 1px solid var(--accent);
-  border-radius: 4px;
+  border-radius: var(--r-md);
   background: var(--accent);
   color: #fff;
   font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease),
+    transform 0.12s var(--ease);
+}
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 button:disabled {
   opacity: 0.45;
   cursor: default;
 }
 button.ghost {
-  background: transparent;
+  background: var(--surface);
   color: var(--fg);
-  border-color: var(--border);
+  border-color: var(--border-strong);
+}
+button.ghost:hover:not(:disabled) {
+  background: var(--raised);
+  border-color: var(--border-strong);
 }
 button.ghost.danger {
   color: var(--danger);
 }
-
-fieldset {
-  margin: 0 0 20px;
-  padding: 12px 20px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: #fff;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+/* ── 카드 (설정 화면 묶음) ────────────────────────── */
+fieldset {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 20px 24px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+/* 제목이 테두리를 끊지 않고 카드 안에 놓이도록 */
 legend {
-  padding: 0 6px;
+  float: left;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 0;
+  font-size: 15px;
   font-weight: 600;
+}
+legend + * {
+  clear: both;
+}
+/* 카드 제목 오른쪽 '설정 방법' */
+legend .guide-btn {
+  float: right;
+  font-size: 13px;
+  line-height: 20px;
+}
+/* 안내에서 '칸으로 이동'으로 온 줄을 잠깐 표시 */
+.field.flash {
+  animation: flash 1.6s var(--ease);
+}
+@keyframes flash {
+  0%,
+  40% {
+    background: var(--accent-soft);
+  }
 }
 .desc {
   margin: 0 0 4px;
@@ -71,20 +223,223 @@ legend {
   font-size: 13px;
 }
 
+/* 연결 정보 입력 여부: 조용한 점 + 글자 */
 .badge {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 8px;
-  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 8px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
+  color: var(--muted);
   vertical-align: middle;
 }
-.badge.ok {
-  background: #dcfce7;
-  color: var(--ok);
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
 }
-.badge.off {
-  background: #f3f4f6;
+.badge.ok {
+  color: var(--pass);
+}
+.badge.ok::before {
+  background: var(--pass-dot);
+}
+
+/* 단축키 */
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--fg-2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* 빌드 소인: 빌드 번호는 어디서나 이 모양 */
+.stamp {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* 알림 띠: 결과 안내(ok), 오류(error), 확인 필요(warn) */
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 13px;
+}
+.notice::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.notice.ok::before {
+  background: var(--pass-dot);
+}
+.notice.error {
+  border-color: #fecaca;
+  background: var(--fail-soft);
+  color: var(--fail);
+}
+.notice.error::before {
+  background: var(--fail);
+}
+.notice.warn {
+  border-color: #fde68a;
+  background: var(--blocked-soft);
+}
+.notice.warn::before {
+  background: var(--blocked-dot);
+}
+.notice .close {
+  height: 24px;
+  margin-left: auto;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
   color: var(--muted);
+  font-size: 16px;
+}
+.notice .close:hover:not(:disabled) {
+  background: rgba(23, 23, 23, 0.06);
+  color: var(--fg);
+}
+
+/* 페이지 머리: 제목 + 건수 + 오른쪽 도구 */
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 32px;
+  margin-bottom: 20px;
+}
+.page-head h1 {
+  margin: 0;
+}
+.page-head .count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.page-head .tools {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* 링크 모양 버튼 (주요 동작) */
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h);
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.15s var(--ease);
+}
+.button-link:hover {
+  background: var(--accent-hover);
+}
+
+/* 줄 안의 작은 버튼 (삭제, 빼기 등) */
+button.small {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  font-size: 12px;
+}
+/* 글자처럼 보이는 버튼 */
+button.link {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-weight: 400;
+  text-align: left;
+}
+button.link:hover:not(:disabled) {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+}
+
+/* 흰 카드 */
+.card {
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.card > h2:first-child,
+.card > section > h2:first-child {
+  margin-top: 0;
+}
+
+/* 카드 안의 작은 표 (실행 이력 등) */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table th,
+.data-table td {
+  height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.data-table th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom-color: var(--border);
+}
+.data-table th:first-child,
+.data-table td:first-child {
+  padding-left: 0;
+}
+.data-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.data-table .num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 카드 제목 옆 건수 */
+h2 .count {
+  margin-left: 4px;
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }

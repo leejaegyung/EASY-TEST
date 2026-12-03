@@ -59,7 +59,7 @@ function cancel(): void {
       </button>
     </div>
     <div v-else class="row">
-      <span class="badge ok" :data-testid="`${secretKey}-saved`">저장됨 (암호화)</span>
+      <span class="badge ok" :data-testid="`${secretKey}-saved`">암호화해 저장됨</span>
       <button type="button" class="ghost" :disabled="busy" @click="editing = true">변경</button>
       <button type="button" class="ghost danger" :disabled="busy" @click="remove">삭제</button>
     </div>

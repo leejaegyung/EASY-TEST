@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAppStore } from './stores/app'
 
 const appStore = useAppStore()
+const route = useRoute()
+// 상세·등록 화면에서도 상위 메뉴(목록)를 활성으로
+const isActive = (to: string): boolean => route.path === to || route.meta.section === to
 onMounted(() => appStore.load())
 
 const nav = [
@@ -18,7 +22,13 @@ const nav = [
     <aside class="sidebar">
       <div class="brand">메일 QA 관리</div>
       <nav>
-        <RouterLink v-for="item in nav" :key="item.to" :to="item.to" class="nav-link">
+        <RouterLink
+          v-for="item in nav"
+          :key="item.to"
+          :to="item.to"
+          class="nav-link"
+          :class="{ active: isActive(item.to) }"
+        >
           {{ item.label }}
         </RouterLink>
       </nav>
@@ -33,47 +43,60 @@ const nav = [
 <style scoped>
 .layout {
   display: grid;
-  grid-template-columns: 200px 1fr;
+  grid-template-columns: 220px 1fr;
   height: 100vh;
 }
 .sidebar {
   display: flex;
   flex-direction: column;
+  padding: 16px 8px;
   background: var(--sidebar-bg);
-  color: var(--sidebar-fg);
-  padding: 16px 0;
+  border-right: 1px solid var(--line);
 }
 .brand {
-  font-weight: 700;
+  padding: 4px 12px 24px;
   font-size: 15px;
-  padding: 0 20px 16px;
+  line-height: 20px;
+  font-weight: 600;
 }
 nav {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   flex: 1;
 }
 .nav-link {
-  padding: 10px 20px;
-  color: inherit;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  color: var(--fg-2);
   text-decoration: none;
-  border-left: 3px solid transparent;
+  transition:
+    background-color 0.15s var(--ease),
+    color 0.15s var(--ease);
 }
 .nav-link:hover {
-  background: rgb(255 255 255 / 6%);
+  background: rgba(23, 23, 23, 0.04);
+  color: var(--fg);
 }
-.nav-link.router-link-active {
-  border-left-color: var(--accent);
-  background: rgb(255 255 255 / 10%);
-  font-weight: 600;
+.nav-link.active {
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 500;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 1px 2px rgba(0, 0, 0, 0.04);
 }
 .version {
-  padding: 0 20px;
+  padding: 0 12px;
+  color: var(--muted);
+  font-family: var(--mono);
   font-size: 12px;
-  opacity: 0.6;
 }
 .content {
   overflow: auto;
-  padding: 24px 28px;
+  padding: 24px 32px 48px;
 }
 </style>

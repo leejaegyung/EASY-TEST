@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import type { Settings, SettingsErrors } from '../../../shared/settings'
 import { useAppStore } from '../stores/app'
 import { useSettingsStore } from '../stores/settings'
 import UserSection from '../components/settings/UserSection.vue'
 import DriveSection from '../components/settings/DriveSection.vue'
 import GitSection from '../components/settings/GitSection.vue'
+import DataLocationSection from '../components/settings/DataLocationSection.vue'
+import SettingsGuide from '../components/settings/SettingsGuide.vue'
+import { getGuide, type GuideId } from '../../../shared/settingsGuides'
 
 const appStore = useAppStore()
 const settingsStore = useSettingsStore()
@@ -45,6 +48,27 @@ async function save(): Promise<void> {
   }
 }
 
+// 설정 방법 안내 (Git 안내는 지금 고른 서버 종류·주소에 맞춘다)
+const guideId = ref<GuideId | null>(null)
+const guide = computed(() =>
+  guideId.value ? getGuide(guideId.value, draft.value?.git ?? undefined) : null
+)
+
+async function gotoField(fieldId: string): Promise<void> {
+  guideId.value = null
+  await nextTick()
+  const input = document.getElementById(fieldId)
+  const target = input ?? document.querySelector<HTMLElement>(`[data-field="${fieldId}"]`)
+  target?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  const row = target?.closest<HTMLElement>('.field')
+  if (row) {
+    row.classList.remove('flash')
+    void row.offsetWidth // 애니메이션 다시 시작
+    row.classList.add('flash')
+  }
+  input?.focus({ preventScroll: true })
+}
+
 function reset(): void {
   draft.value = clone(settingsStore.settings)
   errors.value = {}
@@ -56,14 +80,24 @@ function reset(): void {
   <section class="settings">
     <h1>설정</h1>
 
-    <p v-if="appStore.info && !appStore.info.encryptionAvailable" class="warn">
+    <p v-if="appStore.info && !appStore.info.encryptionAvailable" class="notice error">
       이 PC에서는 암호화 저장을 사용할 수 없어 토큰·보안 비밀번호를 저장할 수 없습니다.
     </p>
 
     <form v-if="draft" @submit.prevent="save">
-      <UserSection v-model="draft.user" :errors="errors" />
-      <DriveSection v-model="draft.drive" :errors="errors" :ready="settingsStore.driveReady" />
-      <GitSection v-model="draft.git" :errors="errors" :ready="settingsStore.gitReady" />
+      <UserSection v-model="draft.user" :errors="errors" @guide="guideId = 'user'" />
+      <DriveSection
+        v-model="draft.drive"
+        :errors="errors"
+        :ready="settingsStore.driveReady"
+        @guide="guideId = 'drive'"
+      />
+      <GitSection
+        v-model="draft.git"
+        :errors="errors"
+        :ready="settingsStore.gitReady"
+        @guide="guideId = 'git'"
+      />
 
       <div class="actions">
         <button type="submit" :disabled="saving || !dirty">설정 저장</button>
@@ -74,6 +108,8 @@ function reset(): void {
       </div>
     </form>
 
+    <DataLocationSection @guide="guideId = 'data'" />
+
     <fieldset v-if="appStore.info" class="info">
       <legend>앱 정보</legend>
       <dl>
@@ -81,31 +117,32 @@ function reset(): void {
         <dd>{{ appStore.info.name }}</dd>
         <dt>버전</dt>
         <dd>{{ appStore.info.version }}</dd>
-        <dt>데이터 위치</dt>
+        <dt>앱 설정 위치</dt>
         <dd>{{ appStore.info.userDataPath }}</dd>
+        <dt>DB 파일</dt>
+        <dd>{{ appStore.info.dbPath }} (스키마 v{{ appStore.info.schemaVersion }})</dd>
       </dl>
     </fieldset>
+
+    <SettingsGuide v-if="guide" :guide="guide" @close="guideId = null" @goto="gotoField" />
   </section>
 </template>
 
 <style scoped>
 .settings {
-  max-width: 820px;
-}
-.warn {
-  padding: 10px 12px;
-  border: 1px solid var(--danger);
-  color: var(--danger);
-  border-radius: 4px;
+  max-width: 880px;
 }
 .actions {
   position: sticky;
-  bottom: -24px;
+  bottom: -48px;
+  z-index: 2;
   display: flex;
   gap: 8px;
   align-items: center;
+  margin: 0 0 16px;
   padding: 12px 0;
   background: var(--bg);
+  border-top: 1px solid var(--line);
 }
 .message {
   color: var(--muted);
@@ -113,15 +150,19 @@ function reset(): void {
 }
 .info dl {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 8px 12px;
-  margin: 0;
+  grid-template-columns: 176px 1fr;
+  gap: 8px 16px;
+  margin: 0 0 12px;
 }
 .info dt {
-  color: var(--muted);
+  color: var(--fg-2);
 }
 .info dd {
   margin: 0;
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 20px;
   word-break: break-all;
 }
 </style>

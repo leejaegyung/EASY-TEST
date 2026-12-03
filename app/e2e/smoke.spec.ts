@@ -1,8 +1,12 @@
-import { test, expect, _electron as electron } from '@playwright/test'
+import { mkdtempSync } from 'fs'
+import { tmpdir } from 'os'
+import { join } from 'path'
+import { test, expect } from '@playwright/test'
+import { launchApp } from './launch'
 
 // 사전 조건: npm run build (out/ 폴더)
 test('앱이 실행되고 메뉴와 설정 화면이 동작한다', async () => {
-  const app = await electron.launch({ args: ['.'] })
+  const app = await launchApp({ MAILQA_USER_DATA: mkdtempSync(join(tmpdir(), 'mailqa-e2e-')) })
   const page = await app.firstWindow()
 
   await expect(page.locator('.brand')).toHaveText('메일 QA 관리')

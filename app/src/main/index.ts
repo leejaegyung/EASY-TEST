@@ -1,10 +1,24 @@
-import { app, shell, BrowserWindow, ipcMain, safeStorage } from 'electron'
+import { app, shell, BrowserWindow, dialog, ipcMain, safeStorage } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { IpcChannel, type AppInfo } from '../shared/ipc'
 import { SettingsStore } from './settings/settingsStore'
 import { SecretStore } from './settings/secretStore'
 import { registerSettingsIpc } from './ipc/settingsIpc'
+import type { DatabaseSync } from 'node:sqlite'
+import { openDatabase } from './db/database'
+import { getSchemaVersion } from './db/migrations'
+import { registerDataIpc } from './ipc/dataIpc'
+import { ItemRepository } from './repo/itemRepository'
+import { ActivityRepository } from './repo/activityRepository'
+import { ConfigRepository } from './repo/configRepository'
+import { systemClock, type RepoContext } from './repo/context'
+import { AttachmentStore } from './attachments/attachmentStore'
+import { AttachmentService } from './attachments/attachmentService'
+import { ExcelService } from './excel/excelService'
+import { registerExcelIpc } from './ipc/excelIpc'
+import { ATTACHMENTS_DIR, DataLocation } from './data/dataLocation'
+import { registerDataLocationIpc } from './ipc/dataLocationIpc'
 
 const APP_USER_MODEL_ID = 'com.gemiso.mailqa'
 
@@ -51,19 +65,72 @@ function createWindow(): void {
   }
 }
 
-function registerIpcHandlers(): void {
+function registerIpcHandlers(db: DatabaseSync, location: DataLocation): void {
+  const dataDir = location.dir
+  const dbPath = location.info(dataDir).dbPath
   ipcMain.handle(IpcChannel.GetAppInfo, (): AppInfo => ({
     name: app.getName(),
     version: app.getVersion(),
     userDataPath: app.getPath('userData'),
-    encryptionAvailable: safeStorage.isEncryptionAvailable()
+    encryptionAvailable: safeStorage.isEncryptionAvailable(),
+    dbPath,
+    schemaVersion: getSchemaVersion(db)
   }))
 
   const userData = app.getPath('userData')
-  registerSettingsIpc(
-    new SettingsStore(join(userData, 'settings.json')),
-    new SecretStore(join(userData, 'secrets.json'), safeStorage)
-  )
+  const settings = new SettingsStore(join(userData, 'settings.json'))
+  registerSettingsIpc(settings, new SecretStore(join(userData, 'secrets.json'), safeStorage))
+
+  // 등록·수정자는 설정 화면의 사용자 (저장할 때마다 최신 값 사용)
+  const ctx: RepoContext = { currentUser: () => settings.get().user, now: systemClock }
+  const items = new ItemRepository(db, ctx)
+  const attachmentStore = new AttachmentStore(join(dataDir, ATTACHMENTS_DIR))
+  registerDataIpc({
+    items,
+    activity: new ActivityRepository(db, ctx),
+    config: new ConfigRepository(db),
+    attachmentStore,
+    attachments: new AttachmentService(items, attachmentStore)
+  })
+  registerExcelIpc(new ExcelService(db, ctx))
+  registerDataLocationIpc(db, location, dataDir)
+}
+
+/**
+ * 데이터 폴더의 DB를 연다. 지정한 폴더를 열 수 없으면(네트워크 드라이브 끊김 등)
+ * 다시 시도 / 기본 위치로 열기 / 종료 중에서 고르게 한다.
+ */
+function openDataOrAsk(location: DataLocation): DatabaseSync | null {
+  for (;;) {
+    const info = location.info()
+    try {
+      return openDatabase(info.dbPath)
+    } catch (err) {
+      const message = `${(err as Error).message}
+
+파일: ${info.dbPath}`
+      // 창이 뜨기 전이라 안내 창이 다른 창 뒤에 숨지 않게 앞으로 가져온다
+      app.focus({ steal: true })
+      if (info.isDefault) {
+        dialog.showErrorBox('DB를 열 수 없습니다', message)
+        return null
+      }
+      const choice = dialog.showMessageBoxSync({
+        type: 'error',
+        title: '데이터 폴더를 열 수 없습니다',
+        message: '설정한 데이터 폴더를 열 수 없습니다',
+        detail: `${message}
+
+'기본 위치로 열기'를 누르면 기본 폴더(${info.defaultDir})의 데이터로 시작합니다. 설정한 폴더의 데이터는 그대로 남습니다.`,
+        buttons: ['다시 시도', '기본 위치로 열기', '종료'],
+        defaultId: 0,
+        cancelId: 2,
+        noLink: true
+      })
+      if (choice === 1) location.reset()
+      else if (choice === 2) return null
+    }
+  }
 }
 
 // 두 번째 실행 시 새 창 대신 기존 창을 앞으로
@@ -86,7 +153,15 @@ if (!app.requestSingleInstanceLock()) {
       optimizer.watchWindowShortcuts(window)
     })
 
-    registerIpcHandlers()
+    const location = new DataLocation(app.getPath('userData'))
+    const db = openDataOrAsk(location)
+    if (!db) {
+      app.exit(1)
+      return
+    }
+    app.on('will-quit', () => db.close())
+
+    registerIpcHandlers(db, location)
     createWindow()
   })
 

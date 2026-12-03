@@ -10,13 +10,15 @@ import SecretField from './SecretField.vue'
 
 const model = defineModel<GitSettings>({ required: true })
 defineProps<{ errors: SettingsErrors; ready: boolean }>()
+const emit = defineEmits<{ guide: [] }>()
 </script>
 
 <template>
   <fieldset>
     <legend>
       Git (메일 서버 저장소)
-      <span class="badge" :class="ready ? 'ok' : 'off'">{{ ready ? '입력 완료' : '미입력' }}</span>
+      <span class="badge" :class="ready ? 'ok' : 'off'">{{ ready ? '입력 완료' : '입력 전' }}</span>
+      <button type="button" class="link guide-btn" @click="emit('guide')">설정 방법</button>
     </legend>
     <p class="desc">
       커밋·태그를 읽어 '대상 빌드' 선택지와 커밋 링크로 씁니다 (읽기 전용). 연결은 3단계(3-6)에서
@@ -48,7 +50,7 @@ defineProps<{ errors: SettingsErrors; ready: boolean }>()
     <SecretField
       secret-key="git.accessToken"
       label="액세스 토큰"
-      hint="읽기 권한(read_repository 등)만 있는 개인 액세스 토큰. 이 PC에 암호화 저장"
+      hint="읽기 권한만 있는 개인 액세스 토큰. 이 PC에 암호화 저장"
     />
   </fieldset>
 </template>

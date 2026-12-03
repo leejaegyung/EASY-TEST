@@ -9,7 +9,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="field" :class="{ invalid: error }">
+  <div class="field" :class="{ invalid: error }" :data-field="forId">
     <label :for="forId">{{ label }}</label>
     <div class="control">
       <slot />
@@ -22,24 +22,21 @@ defineProps<{
 <style scoped>
 .field {
   display: grid;
-  grid-template-columns: 180px 1fr;
-  gap: 12px;
+  grid-template-columns: 176px 1fr;
+  gap: 16px;
   align-items: start;
-  padding: 8px 0;
+  margin: 0 -12px;
+  padding: 8px 12px;
+  border-radius: var(--r-md);
 }
 label {
-  padding-top: 7px;
-  color: var(--fg);
+  padding-top: 6px;
+  color: var(--fg-2);
 }
 .control :deep(input),
 .control :deep(select) {
   width: 100%;
   max-width: 520px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font: inherit;
-  background: #fff;
 }
 .invalid .control :deep(input) {
   border-color: var(--danger);
@@ -48,6 +45,7 @@ label {
 .error {
   margin: 4px 0 0;
   font-size: 12px;
+  line-height: 16px;
 }
 .hint {
   color: var(--muted);

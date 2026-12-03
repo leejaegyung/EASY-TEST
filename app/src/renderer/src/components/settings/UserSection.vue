@@ -4,12 +4,19 @@ import FormField from './FormField.vue'
 
 const model = defineModel<UserSettings>({ required: true })
 defineProps<{ errors: SettingsErrors }>()
+const emit = defineEmits<{ guide: [] }>()
 </script>
 
 <template>
   <fieldset>
-    <legend>사용자</legend>
-    <FormField label="이름" for-id="user-name" hint="config 시트 users 목록과 같은 이름">
+    <legend>
+      사용자 <button type="button" class="link guide-btn" @click="emit('guide')">설정 방법</button>
+    </legend>
+    <FormField
+      label="이름"
+      for-id="user-name"
+      hint="엑셀·구글 시트의 사용자 목록과 같은 이름. 등록자·작성자로 표시됨"
+    >
       <input id="user-name" v-model="model.name" />
     </FormField>
     <FormField

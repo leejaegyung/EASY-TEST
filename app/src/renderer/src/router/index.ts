@@ -12,6 +12,19 @@ export const router = createRouter({
       meta: { title: '목록' }
     },
     {
+      path: '/items/new',
+      name: 'item-new',
+      component: () => import('../views/ItemDetailView.vue'),
+      meta: { title: '새 항목', section: '/items' }
+    },
+    {
+      path: '/items/:id',
+      name: 'item-detail',
+      component: () => import('../views/ItemDetailView.vue'),
+      props: true,
+      meta: { title: '상세', section: '/items' }
+    },
+    {
       path: '/run',
       name: 'run',
       component: () => import('../views/RunView.vue'),
